@@ -58,6 +58,24 @@ def infer_category(title: str, description: str = "") -> str:
     text = f"{title} {description[:300]}".lower()
     if any(k in text for k in ("intern", "trainee", "graduate program", "apprentice", "campus")):
         return "Internships and graduate programmes"
+    if any(
+        k in text
+        for k in (
+            "product manager",
+            "product management",
+            "associate product",
+            "product owner",
+            "product analyst",
+            "product specialist",
+            "product ops",
+            "product operations",
+            "product strategy",
+            "technical product",
+            "group product",
+            "apm ",
+        )
+    ) or re.search(r"\bapm\b|\bpm\b", title.lower()):
+        return "Product management"
     if any(k in text for k in ("data", "analyst", "analytics", "ml", "machine learning", "ai ", "scientist")):
         return "Data analytics and AI/ML"
     if any(k in text for k in ("marketing", "seo", "social media", "growth", "brand", "campaign")):
@@ -88,7 +106,23 @@ def infer_work_arrangement(title: str, location: str, description: str = "") -> 
 
 def infer_experience(title: str, description: str = "") -> str:
     text = f"{title} {description[:400]}".lower()
-    if any(k in text for k in ("intern", "fresher", "new grad", "graduate", "0-1", "0–1", "0-2", "0–2", "entry level", "entry-level")):
+    if any(
+        k in text
+        for k in (
+            "intern",
+            "fresher",
+            "new grad",
+            "graduate",
+            "associate product",
+            "junior product",
+            "0-1",
+            "0–1",
+            "0-2",
+            "0–2",
+            "entry level",
+            "entry-level",
+        )
+    ) or re.search(r"\bapm\b", title.lower()):
         return "0-2 years / Fresher"
     if any(k in text for k in ("senior", "staff", "principal", "lead", "manager", "director", "5+", "7+", "8+")):
         return "Experienced (3+ years)"
@@ -559,6 +593,20 @@ def matches_filters(
                     or bool(_NON_INDIA_WORD_RE.search(loc_text))
                 )
                 if is_global_remote and not is_non_india_only:
+                    location_ok = True
+                    break
+            elif low == "global / outside india (remote)":
+                is_any_remote = (
+                    any(k in job_loc for k in ("remote", "anywhere", "worldwide", "distributed", "global"))
+                    or "remote" in work_arr
+                )
+                if is_any_remote:
+                    location_ok = True
+                    break
+            elif low == "outside india (all locations)":
+                if not has_india or any(
+                    k in loc_text for k in ("remote", "global", "worldwide", "us", "usa", "uk", "europe", "emea", "apac", "canada", "singapore", "dubai")
+                ):
                     location_ok = True
                     break
             elif low == "other indian cities":

@@ -13,6 +13,7 @@ load_dotenv(BASE_DIR / ".env")
 
 DEFAULT_CATEGORIES = [
     "Software and IT",
+    "Product management",
     "Data analytics and AI/ML",
     "Marketing and digital marketing",
     "Finance and accounting",
@@ -31,6 +32,12 @@ DEFAULT_LOCATIONS = [
     "Delhi NCR",
     "Other Indian cities",
     "Pan-India remote",
+]
+
+ALL_LOCATIONS = [
+    *DEFAULT_LOCATIONS,
+    "Global / Outside India (Remote)",
+    "Outside India (All Locations)",
 ]
 
 

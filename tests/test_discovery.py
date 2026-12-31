@@ -427,3 +427,25 @@ def test_rss_redirect_ssrf_guard(monkeypatch):
     assert len(jobs) == 1
     assert jobs[0].location == "India"
 
+
+
+def test_product_management_and_outside_india_filters():
+    from app.services.discovery import RawJob, infer_category, infer_experience, matches_filters
+
+    apm = RawJob(
+        employer_name="Acme Global",
+        title="Associate Product Manager (APM)",
+        original_url="https://boards.greenhouse.io/acme/jobs/999",
+        source_name="Acme",
+        source_type="greenhouse",
+        description="Work on product roadmap and analytics for global users.",
+        location="Remote - US / EMEA",
+        work_arrangement="Remote",
+        experience_requirement=infer_experience("Associate Product Manager (APM)", "Work on product roadmap."),
+    )
+    cat = infer_category(apm.title, apm.description)
+    assert cat == "Product management"
+    assert apm.experience_requirement == "0-2 years / Fresher"
+    assert matches_filters(apm, cat, ["Product management"], ["Pan-India remote"], "0-2 years") is False
+    assert matches_filters(apm, cat, ["Product management"], ["Global / Outside India (Remote)"], "0-2 years") is True
+    assert matches_filters(apm, cat, ["Product management"], ["Outside India (All Locations)"], "0-2 years") is True

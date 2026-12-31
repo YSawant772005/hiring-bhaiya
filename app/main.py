@@ -19,7 +19,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Redirect
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from app.config import DEFAULT_CATEGORIES, DEFAULT_LOCATIONS, mask_secret, settings
+from app.config import ALL_LOCATIONS, DEFAULT_CATEGORIES, DEFAULT_LOCATIONS, mask_secret, settings
 from app.database import (
     get_conn,
     get_setting,
@@ -774,7 +774,7 @@ def get_app_settings() -> dict[str, Any]:
         "enabled_categories": get_setting("enabled_categories", DEFAULT_CATEGORIES),
         "enabled_locations": get_setting("enabled_locations", DEFAULT_LOCATIONS),
         "all_categories": DEFAULT_CATEGORIES,
-        "all_locations": DEFAULT_LOCATIONS,
+        "all_locations": ALL_LOCATIONS,
         "experience_filter": get_setting("experience_filter", "0-2 years"),
         "ai": get_provider_health(),
         "ai_keys_masked": {
