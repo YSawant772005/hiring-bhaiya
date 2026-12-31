@@ -1,0 +1,35 @@
+name: Instagram Scheduled Auto-Publish (Official Graph API)
+
+on:
+  schedule:
+    # Afternoon slot: 01:30 PM IST (08:00 UTC)
+    - cron: "0 8 * * *"
+    # Evening slot: 07:00 PM IST (13:30 UTC)
+    - cron: "30 13 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-config:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install httpx
+      - name: Check official Instagram Graph API configuration
+        env:
+          INSTAGRAM_AUTOPUBLISH_ENABLED: ${{ vars.INSTAGRAM_AUTOPUBLISH_ENABLED || 'false' }}
+          INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+        run: |
+          python - <<'PY'
+          from app.services.instagram import get_instagram_config
+          cfg = get_instagram_config()
+          print("Instagram Graph API config:", cfg)
+          if not cfg["ready"]:
+              print("Safely skipped: follow docs/INSTAGRAM_API_SETUP.md to enable official Meta Graph API auto-publishing.")
+          PY
