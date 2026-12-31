@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Secrets & local config
+.env
+.env.local
+*.pem
+*.key
+tokens.json
+
+# Runtime data
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/generated/
+*.log
+
+# Testing / tooling
+.pytest_cache/
+.coverage
+htmlcov/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

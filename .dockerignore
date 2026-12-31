@@ -1,0 +1,39 @@
+# Secrets & local env
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+tokens.json
+
+# Runtime & local state
+data/
+artifacts/
+*.db
+*.db-wal
+*.db-shm
+*.log
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Git & VCS
+.git/
+.gitignore
+.github/
+
+# Python caches & tests
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Editors & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

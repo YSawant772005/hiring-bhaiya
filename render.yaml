@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: hiring-bhaiya-job-engine
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_HOST
+        value: 0.0.0.0
+      - key: DATA_DIR
+        value: /app/data
+      - key: DEFAULT_AI_PROVIDER
+        value: template
+      - key: LINKEDIN_ENABLED
+        value: "false"
+      - key: ENABLE_LIVE_DISCOVERY
+        value: "true"
+      - key: JOB_VERIFY_LINKS
+        value: "true"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: AUTOMATION_API_TOKEN
+        generateValue: true
+      - key: DASHBOARD_PASSCODE
+        generateValue: true
+      - key: STATE_SYNC_GIST_ID
+        sync: false
+      - key: STATE_SYNC_GITHUB_TOKEN
+        sync: false

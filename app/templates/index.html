@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hiring Bhaiya Job Engine</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">HB</div>
+      <div>
+        <h1>Hiring Bhaiya Job Engine</h1>
+        <small>Jobs. Internships. Opportunities. Approval-gated &amp; free-first.</small>
+      </div>
+    </div>
+    <div class="status-pills">
+      <span class="pill accent" id="pill-linkedin">LinkedIn: Manual Mode</span>
+      <span class="pill" id="pill-ai">AI: Template</span>
+      <button type="button" class="btn btn-sm btn-lock" id="btn-auth-lock" style="display:none;">Lock Dashboard</button>
+    </div>
+  </header>
+
+  <nav class="nav" role="tablist">
+    <button class="active" data-tab="daily-run">A. Daily Run</button>
+    <button data-tab="jobs">B. Job Library</button>
+    <button data-tab="content">C. Content Studio</button>
+    <button data-tab="analytics">D. Analytics</button>
+    <button data-tab="settings">E. Settings</button>
+    <button data-tab="history">F. Run History</button>
+  </nav>
+
+  <main>
+    <section id="auth-unlock-bar" class="card auth-bar" style="display:none;" aria-live="polite">
+      <div class="auth-bar-header">
+        <div>
+          <h2>Dashboard Passcode Unlock</h2>
+          <p class="muted" id="auth-bar-subtitle">This cloud dashboard is protected. Enter your <code>DASHBOARD_PASSCODE</code> from your cloud host environment variables to unlock runs, jobs, drafts, and graphics.</p>
+        </div>
+      </div>
+      <form id="auth-unlock-form" class="auth-form-row">
+        <input type="password" id="auth-passcode-input" placeholder="Enter dashboard passcode" autocomplete="current-password" required />
+        <button type="submit" class="btn btn-yellow" id="btn-auth-unlock">Unlock Dashboard</button>
+      </form>
+      <div id="auth-error-msg" class="auth-error" style="display:none;"></div>
+    </section>
+
+    <section id="interrupted-run-banner" class="interrupted-banner" style="display:none;" aria-live="polite">
+      <div>
+        <strong>Interrupted Run Detected — Resume Safely</strong>
+        <p class="muted" id="interrupted-run-meta" style="margin:4px 0 0;"></p>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-yellow btn-sm" id="btn-resume-latest">Resume Run</button>
+      </div>
+    </section>
+
+    <!-- A. Daily Run -->
+    <section id="tab-daily-run" class="tab-panel active">
+      <div class="card">
+        <h2>Daily Job Hunt</h2>
+        <p class="muted">Confirm your filters below and start a crash-safe cloud run. Drafts wait in Content Studio and are never published without your explicit click approval.</p>
+
+        <div class="grid grid-2" style="margin-top: 14px;">
+          <div>
+            <label>Experience Target</label>
+            <select id="run-experience">
+              <option value="0-2 years">0–2 years / Freshers &amp; Students</option>
+              <option value="all">All experience levels</option>
+            </select>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:6px; justify-content:center; padding-top:16px;">
+            <label class="checkbox-item"><input type="checkbox" id="run-include-sample" checked /> Include offline demo sample feed (safe for testing)</label>
+            <label class="checkbox-item"><input type="checkbox" id="run-verify-links" /> Check live HTTP status of application links</label>
+            <label class="checkbox-item"><input type="checkbox" id="run-generate-drafts" checked /> Generate LinkedIn drafts &amp; cards automatically</label>
+          </div>
+        </div>
+
+        <div style="margin-top: 14px;">
+          <label>Job Categories (leave all unchecked for all categories)</label>
+          <div id="run-categories" class="checkbox-grid"></div>
+        </div>
+
+        <div style="margin-top: 14px;">
+          <label>Locations (leave all unchecked for all locations)</label>
+          <div id="run-locations" class="checkbox-grid"></div>
+        </div>
+
+        <div class="btn-row" style="margin-top: 18px;">
+          <button type="button" class="btn btn-yellow" id="btn-run-hunt">Run Daily Job Hunt</button>
+          <span class="muted" id="run-status-label">Ready.</span>
+        </div>
+
+        <div id="run-result" style="display:none; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border);">
+          <div class="run-result-header">
+            <strong id="run-summary-title"></strong>
+            <span id="run-status-badge" class="badge badge-pending">pending</span>
+          </div>
+          <p class="muted" id="run-summary-text" style="margin:6px 0 0;"></p>
+          <div class="run-counters" id="run-counters">
+            <div class="counter-chip"><span class="counter-val" id="run-cnt-discovered">0</span><span class="counter-lbl">Discovered</span></div>
+            <div class="counter-chip"><span class="counter-val" id="run-cnt-verified">0</span><span class="counter-lbl">Verified</span></div>
+            <div class="counter-chip"><span class="counter-val" id="run-cnt-duplicates">0</span><span class="counter-lbl">Duplicates</span></div>
+            <div class="counter-chip"><span class="counter-val" id="run-cnt-drafts">0</span><span class="counter-lbl">Drafts</span></div>
+          </div>
+          <div class="stage-row" id="run-stages"></div>
+          <div id="run-errors" class="notice" style="display:none; margin-top:10px;"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Quick Editorial Actions</h3>
+        <div class="btn-row">
+          <button class="btn btn-primary btn-sm" onclick="quickGenerate('daily_roundup')">Generate Daily Roundup Draft</button>
+          <button class="btn btn-primary btn-sm" onclick="quickGenerate('internship_roundup')">Generate Internship Roundup</button>
+          <button class="btn btn-sm" onclick="quickGenerate('career_tip')">Generate Career Tip Post</button>
+          <button class="btn btn-sm" onclick="quickGenerate('resume_guide')">Generate Resume Checklist Post</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- B. Job Library -->
+    <section id="tab-jobs" class="tab-panel">
+      <div class="card">
+        <h2>Job Library</h2>
+        <div class="grid grid-4" style="margin-bottom: 14px;">
+          <div>
+            <label>Search</label>
+            <input type="text" id="job-search" placeholder="Title, employer..." />
+          </div>
+          <div>
+            <label>Verification Status</label>
+            <select id="job-filter-verification">
+              <option value="">All</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="partially_verified">Partially Verified</option>
+              <option value="uncertain">Uncertain</option>
+            </select>
+          </div>
+          <div>
+            <label>Listing Status</label>
+            <select id="job-filter-listing">
+              <option value="">All</option>
+              <option value="active">Active</option>
+              <option value="expired">Expired</option>
+              <option value="uncertain">Uncertain</option>
+            </select>
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <button class="btn btn-primary" onclick="loadJobs()">Filter Jobs</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Role &amp; Employer</th>
+                <th>Location / Mode</th>
+                <th>Category</th>
+                <th>Source</th>
+                <th>Verification</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="jobs-tbody">
+              <tr><td colspan="6" class="muted">No jobs yet. Run the Daily Job Hunt to discover opportunities.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- C. Content Studio -->
+    <section id="tab-content" class="tab-panel">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <h2>Content Studio &amp; Approval Queue</h2>
+            <p class="muted">Review source &amp; verification status before approving. Unapproved posts cannot be published.</p>
+          </div>
+          <select id="draft-filter" style="width:auto;" onchange="loadDrafts()">
+            <option value="">All drafts</option>
+            <option value="pending_review">Pending Review</option>
+            <option value="approved">Approved</option>
+            <option value="draft">Saved as Draft</option>
+            <option value="rejected">Rejected</option>
+          </select>
+        </div>
+        <div class="notice" style="margin-top: 12px; margin-bottom: 0;">
+          <strong>Manual LinkedIn Publishing Steps (Personal Profile &amp; Company Page):</strong>
+          1. Click <strong>Approve</strong> after verifying details &rarr; 2. Click <strong>Copy Post</strong> &amp; <strong>Download Card</strong> &rarr; 3. Paste and upload manually on LinkedIn &rarr; 4. Click <strong>Mark Manually Published</strong>.
+        </div>
+        <div id="drafts-container" style="margin-top: 14px;">
+          <p class="muted">No drafts yet.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- D. Analytics -->
+    <section id="tab-analytics" class="tab-panel">
+      <div class="grid grid-4" id="analytics-grid">
+        <div class="stat-card"><div class="stat-value" id="stat-discovered">0</div><div class="stat-label">Jobs Discovered</div></div>
+        <div class="stat-card highlight"><div class="stat-value" id="stat-verified">0</div><div class="stat-label">Verified / Active</div></div>
+        <div class="stat-card"><div class="stat-value" id="stat-drafts">0</div><div class="stat-label">Drafts Created</div></div>
+        <div class="stat-card highlight"><div class="stat-value" id="stat-approved">0</div><div class="stat-label">Posts Approved</div></div>
+        <div class="stat-card"><div class="stat-value" id="stat-published">0</div><div class="stat-label">Posts Published</div></div>
+        <div class="stat-card"><div class="stat-value" id="stat-impressions">0</div><div class="stat-label">Impressions</div></div>
+        <div class="stat-card"><div class="stat-value" id="stat-likes">0</div><div class="stat-label">Likes</div></div>
+        <div class="stat-card"><div class="stat-value" id="stat-comments">0</div><div class="stat-label">Comments</div></div>
+      </div>
+      <div class="card" style="margin-top: 18px;">
+        <h3>Brand Graphics Preview</h3>
+        <p class="muted">Original local graphics created for Hiring Bhaiya (Navy #14213D, Yellow #FFD43B, White, Light Grey).</p>
+        <div class="grid grid-2" style="align-items:center;">
+          <div>
+            <label>LinkedIn Company Page Logo</label>
+            <img src="/static/assets/hiring-bhaiya-logo.png" alt="Hiring Bhaiya Logo" style="width:180px; border-radius:12px; border:1px solid var(--border);" />
+          </div>
+          <div>
+            <label>LinkedIn Company Page Cover Banner</label>
+            <img src="/static/assets/hiring-bhaiya-banner-2x.png" alt="Hiring Bhaiya Banner" style="width:100%; border-radius:10px; border:1px solid var(--border);" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- E. Settings -->
+    <section id="tab-settings" class="tab-panel">
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>AI Provider Settings</h3>
+          <p class="muted">API keys are masked in responses and never logged. Template fallback always works free with no key.</p>
+          <div style="margin-bottom:10px;">
+            <label>Default AI Provider</label>
+            <select id="set-ai-provider">
+              <option value="template">Local Template Fallback (Free, Offline)</option>
+              <option value="gemini">Google Gemini API</option>
+              <option value="openrouter">OpenRouter API</option>
+            </select>
+          </div>
+          <div style="margin-bottom:10px;">
+            <label>Daily AI Request Budget</label>
+            <input type="number" id="set-ai-budget" min="1" max="1000" />
+          </div>
+          <div style="margin-bottom:10px;">
+            <label>Gemini API Key <span class="muted" id="mask-gemini"></span></label>
+            <input type="password" id="set-gemini-key" placeholder="Leave blank to keep existing" />
+          </div>
+          <div style="margin-bottom:10px;">
+            <label>OpenRouter API Key <span class="muted" id="mask-openrouter"></span></label>
+            <input type="password" id="set-openrouter-key" placeholder="Leave blank to keep existing" />
+          </div>
+          <div id="ai-health-box" class="muted" style="margin-bottom:10px;"></div>
+          <button class="btn btn-primary" onclick="saveSettings()">Save AI &amp; Brand Settings</button>
+        </div>
+
+        <div class="card">
+          <h3>LinkedIn Integration (Official OAuth)</h3>
+          <div class="notice" id="linkedin-notice">Manual mode active.</div>
+          <p class="muted">Using a personal LinkedIn profile? Keep Manual Mode enabled and publish approved drafts via Copy Post &amp; Download Card. Official API publishing is only for an eligible Company Page with <strong>Community Management API</strong> (<code>w_organization_social</code>). Never enter your LinkedIn password or OTP here.</p>
+          <div style="margin-bottom:10px;">
+            <label>Organization URN (after Page setup)</label>
+            <input type="text" id="set-linkedin-urn" placeholder="urn:li:organization:12345678" />
+          </div>
+          <label class="checkbox-item" style="margin-bottom:12px;">
+            <input type="checkbox" id="set-linkedin-enabled" /> Enable official OAuth API (only after LinkedIn approval)
+          </label>
+          <div class="btn-row">
+            <button class="btn btn-primary btn-sm" onclick="saveSettings()">Save LinkedIn Config</button>
+            <button class="btn btn-sm" onclick="connectLinkedIn()">Start Official OAuth</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Permitted Job Sources</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr><th>Name</th><th>Type</th><th>Board / URL</th><th>Last Status</th><th>Enabled</th></tr>
+            </thead>
+            <tbody id="sources-tbody"></tbody>
+          </table>
+        </div>
+        <div class="grid grid-4" style="margin-top:14px;">
+          <input type="text" id="new-src-name" placeholder="Source name (e.g. Stripe)" />
+          <select id="new-src-type">
+            <option value="greenhouse">Greenhouse</option>
+            <option value="lever">Lever</option>
+            <option value="ashby">Ashby</option>
+            <option value="rss">RSS / Atom Feed</option>
+          </select>
+          <input type="text" id="new-src-bid" placeholder="Board token or RSS URL" />
+          <button class="btn btn-yellow" onclick="addSource()">Add Source</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- F. Run History -->
+    <section id="tab-history" class="tab-panel">
+      <div class="card">
+        <h2>Run History</h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Run ID</th>
+                <th>Started</th>
+                <th>Status</th>
+                <th>Records</th>
+                <th>Summary / Errors</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="runs-tbody">
+              <tr><td colspan="6" class="muted">No runs recorded yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
