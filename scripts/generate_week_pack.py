@@ -128,7 +128,19 @@ def render_reel_from_jobs(jobs: list[dict], output_mp4: Path, ff: str, tmp_dir: 
     durations = []
     for i, sc in enumerate(scenes):
         mp3 = tmp_dir / f"{label}_s{i}.mp3"
-        asyncio.run(_synthesize_tts(sc["speech"], mp3))
+        if not mp3.exists() or mp3.stat().st_size == 0:
+            last_err = None
+            for attempt in range(3):
+                try:
+                    asyncio.run(_synthesize_tts(sc["speech"], mp3))
+                    break
+                except Exception as exc:
+                    last_err = exc
+                    import time as _time
+                    _time.sleep(2 * (attempt + 1))
+            if not mp3.exists() or mp3.stat().st_size == 0:
+                from gtts import gTTS
+                gTTS(text=sc["speech"], lang="en", tld="co.in").save(str(mp3))
         pcm = _decode_mp3_to_pcm(ff, mp3)
         seg = np.concatenate([pcm, np.zeros(int(0.28 * SR), dtype=np.float32)])
         voice_segments.append(seg)
@@ -137,7 +149,8 @@ def render_reel_from_jobs(jobs: list[dict], output_mp4: Path, ff: str, tmp_dir: 
     full_voice = np.concatenate(voice_segments)
     total_dur = len(full_voice) / SR
     bed = _make_bg_beat(total_dur)
-    mix = np.clip(full_voice * 0.92 + bed, -0.98, 0.98)
+    n = min(len(full_voice), len(bed))
+    mix = np.clip(full_voice[:n] * 0.92 + bed[:n], -0.98, 0.98)
 
     mix_wav = tmp_dir / f"{label}_mix.wav"
     with wave.open(str(mix_wav), "wb") as wf:
@@ -224,18 +237,22 @@ def main() -> None:
             card_path = OUT_DIR / f"{label}_post.png"
 
             lead = batch[0]
-            generate_job_post_card(
-                card_path,
-                role_title=lead["title"],
-                employer=lead["employer_name"],
-                location=(lead["location"] or "India")[:28],
-                experience=(lead["experience_requirement"] if lead["experience_requirement"] != "Unspecified" else "Check Listing")[:28],
-                employment_type=(lead["employment_type"] if lead["employment_type"] != "Unspecified" else "Full-time")[:28],
-                work_mode=(lead["work_arrangement"] if lead["work_arrangement"] != "Unspecified" else "Check Listing")[:28],
-                verification_label="Verified Source",
-            )
-            dur = render_reel_from_jobs(batch, reel_path, ff, tmp_dir, label)
-            print(f"Created {label}: {reel_path.name} ({dur:.1f}s) + {card_path.name}")
+            if reel_path.exists() and card_path.exists() and reel_path.stat().st_size > 100_000:
+                dur = 34.0
+                print(f"Skipping existing {label}: {reel_path.name} + {card_path.name}")
+            else:
+                generate_job_post_card(
+                    card_path,
+                    role_title=lead["title"],
+                    employer=lead["employer_name"],
+                    location=(lead["location"] or "India")[:28],
+                    experience=(lead["experience_requirement"] if lead["experience_requirement"] != "Unspecified" else "Check Listing")[:28],
+                    employment_type=(lead["employment_type"] if lead["employment_type"] != "Unspecified" else "Full-time")[:28],
+                    work_mode=(lead["work_arrangement"] if lead["work_arrangement"] != "Unspecified" else "Check Listing")[:28],
+                    verification_label="Verified Source",
+                )
+                dur = render_reel_from_jobs(batch, reel_path, ff, tmp_dir, label)
+                print(f"Created {label}: {reel_path.name} ({dur:.1f}s) + {card_path.name}")
 
             role_list = "\n".join(f"{i}. {j['title']} — {j['employer_name']} ({j['location']})" for i, j in enumerate(batch, 1))
             link_list = "\n".join(f"{i}. {j['original_url']}" for i, j in enumerate(batch, 1))
