@@ -449,3 +449,9 @@ def test_product_management_and_outside_india_filters():
     assert matches_filters(apm, cat, ["Product management"], ["Pan-India remote"], "0-2 years") is False
     assert matches_filters(apm, cat, ["Product management"], ["Global / Outside India (Remote)"], "0-2 years") is True
     assert matches_filters(apm, cat, ["Product management"], ["Outside India (All Locations)"], "0-2 years") is True
+
+    # Plain "Product Manager" (not Senior/Staff/Lead/5+ yrs) should NOT be filtered out under 0-2 years
+    pm_exp = infer_experience("Product Manager - Payments", "Own discovery and specs.")
+    sr_pm_exp = infer_experience("Senior Product Manager - Payments", "Own discovery and specs.")
+    assert pm_exp == "Unspecified"
+    assert sr_pm_exp == "Experienced (3+ years)"

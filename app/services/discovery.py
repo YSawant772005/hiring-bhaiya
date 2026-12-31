@@ -105,7 +105,8 @@ def infer_work_arrangement(title: str, location: str, description: str = "") -> 
 
 
 def infer_experience(title: str, description: str = "") -> str:
-    text = f"{title} {description[:400]}".lower()
+    title_low = (title or "").lower()
+    text = f"{title_low} {(description or '')[:400]}".lower()
     if any(
         k in text
         for k in (
@@ -122,9 +123,21 @@ def infer_experience(title: str, description: str = "") -> str:
             "entry level",
             "entry-level",
         )
-    ) or re.search(r"\bapm\b", title.lower()):
+    ) or re.search(r"\bapm\b", title_low):
         return "0-2 years / Fresher"
-    if any(k in text for k in ("senior", "staff", "principal", "lead", "manager", "director", "5+", "7+", "8+")):
+    # Do not reject plain "Product Manager" / "Product Owner" titles just for containing "manager".
+    is_senior_pm = any(
+        k in title_low
+        for k in ("senior", "sr.", "sr ", "staff", "principal", "lead", "group product", "head of", "director", "vp ")
+    )
+    if is_senior_pm or any(
+        k in title_low
+        for k in ("senior", "staff", "principal", "lead", "director", "vp ", "head of")
+    ) or any(k in text for k in ("5+ years", "6+ years", "7+ years", "8+ years", "10+ years", "5+", "7+", "8+")):
+        return "Experienced (3+ years)"
+    if "manager" in title_low and not any(
+        k in title_low for k in ("product manager", "program manager", "project manager", "account manager")
+    ):
         return "Experienced (3+ years)"
     return "Unspecified"
 
